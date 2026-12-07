@@ -1,0 +1,18 @@
+# Waveshare ESP32-S3-DEV-KIT-N16R8: 16 MB flash, 8 MB octal PSRAM
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+# The flash layout (partitions.csv) is written by espflash at flash time
+# Updates over Wi-Fi: a new firmware that never marks itself good is rolled back
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# Rust's std and TLS need room
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=65536
+CONFIG_PTHREAD_TASK_STACK_SIZE_DEFAULT=16384
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+CONFIG_HTTPD_MAX_URI_LEN=1024
+# Logs over the USB serial port, like MicroPython's REPL
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# TLS client certificates for Google TV
+CONFIG_MBEDTLS_SSL_PROTO_TLS1_3=n
+CONFIG_ESP_TLS_INSECURE=y
+CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY=y

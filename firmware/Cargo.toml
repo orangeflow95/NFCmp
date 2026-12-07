@@ -1,0 +1,32 @@
+[package]
+name = "nfcmp"
+version = "0.4.0"
+edition = "2021"
+license = "MIT"
+description = "NFCMP movie card player firmware for the ESP32-S3"
+
+[[bin]]
+name = "nfcmp"
+harness = false # No test harness on the board
+
+[profile.release]
+opt-level = "s"
+debug = true # Symbols for backtraces; not flashed
+
+[profile.dev]
+opt-level = "z" # The ESP32-S3's flash is fine with this; unoptimized Rust is too large and slow
+debug = true
+
+[dependencies]
+anyhow = "1"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+esp-idf-svc = { version = "0.51", features = ["std", "binstart", "alloc"] }
+
+[build-dependencies]
+embuild = "0.33"
+
+# mDNS isn't built into ESP-IDF 5; this pulls Espressif's component
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/mdns", version = "1.4" }

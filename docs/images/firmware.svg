@@ -1,0 +1,31 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1060 400' width='1060' height='400' font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif"><defs><marker id='arrow' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#6e6e73'/></marker><marker id='arrow-o' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#f2501c'/></marker></defs>
+<rect width='1060' height='400' rx='16' fill='#ffffff'/>
+<text x='30' y='44' font-size='22' font-weight='700' fill='#1d1d1f'>Getting the firmware onto the player</text>
+<text x='30' y='70' font-size='15' fill='#6e6e73'>Build it on your Mac. Flash it over USB-C once, then update it over Wi-Fi.</text>
+<rect x='30' y='110' width='280' height='250' rx='14' fill='#f5f5f7' stroke='#c7c7cc' stroke-width='1.5'/>
+<text x='48' y='142' font-size='17' font-weight='700' fill='#1d1d1f'>Your Mac</text>
+<text x='48' y='168' font-size='14' fill='#6e6e73'>Rust + ESP-IDF toolchain (espup)</text>
+<rect x='48' y='188' width='244' height='34' rx='8' fill='#ffffff' stroke='#d1d1d6'/>
+<text x='60' y='210' font-size='14' font-family="'SF Mono', Menlo, monospace" fill='#1d1d1f'>cargo build --release</text>
+<text x='48' y='258' font-size='14' font-weight='600' fill='#1d1d1f'>First time</text>
+<text x='48' y='278' font-size='14' font-family="'SF Mono', Menlo, monospace" fill='#f2501c'>./flash.sh</text>
+<text x='48' y='314' font-size='14' font-weight='600' fill='#1d1d1f'>Every update after that</text>
+<text x='48' y='334' font-size='14' font-family="'SF Mono', Menlo, monospace" fill='#f2501c'>./update.sh</text>
+<line x1='312' y1='272' x2='650' y2='272' stroke='#f2501c' stroke-width='2.5' marker-end='url(#arrow-o)'/>
+<text x='480' y='262' font-size='13' font-weight='600' fill='#f2501c' text-anchor='middle'>USB-C cable</text>
+<line x1='312' y1='328' x2='650' y2='328' stroke='#6e6e73' stroke-width='2' stroke-dasharray='7 5' marker-end='url(#arrow)'/>
+<text x='480' y='318' font-size='13' font-weight='600' fill='#6e6e73' text-anchor='middle'>Wi-Fi (nfc-player.local)</text>
+<rect x='652' y='110' width='378' height='250' rx='14' fill='#fff4ee' stroke='#f2501c' stroke-width='2'/>
+<text x='670' y='142' font-size='17' font-weight='700' fill='#1d1d1f'>Player (ESP32-S3, 16 MB flash)</text>
+<rect x='670' y='160' width='160' height='52' rx='8' fill='#ffffff' stroke='#f2501c'/>
+<text x='750' y='183' font-size='14' font-weight='600' fill='#1d1d1f' text-anchor='middle'>App slot A</text>
+<text x='750' y='201' font-size='12' fill='#6e6e73' text-anchor='middle'>running</text>
+<rect x='852' y='160' width='160' height='52' rx='8' fill='#ffffff' stroke='#d1d1d6'/>
+<text x='932' y='183' font-size='14' font-weight='600' fill='#1d1d1f' text-anchor='middle'>App slot B</text>
+<text x='932' y='201' font-size='12' fill='#6e6e73' text-anchor='middle'>next update goes here</text>
+<rect x='670' y='226' width='342' height='52' rx='8' fill='#ffffff' stroke='#d1d1d6'/>
+<text x='841' y='249' font-size='14' font-weight='600' fill='#1d1d1f' text-anchor='middle'>Settings</text>
+<text x='841' y='267' font-size='12' fill='#6e6e73' text-anchor='middle'>Wi-Fi, TV pairing, media server, card list: kept by updates</text>
+<text x='670' y='306' font-size='13' fill='#6e6e73'>An update that can't get back on the Wi-Fi</text>
+<text x='670' y='324' font-size='13' fill='#6e6e73'>is undone on the next restart.</text>
+</svg>

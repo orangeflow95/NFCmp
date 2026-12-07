@@ -1,0 +1,2 @@
+[toolchain]
+channel = "esp" # Installed by espup: Rust with the Xtensa backend

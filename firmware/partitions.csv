@@ -1,0 +1,7 @@
+# Name,   Type, SubType, Offset,  Size
+# Two app slots for updates over Wi-Fi (src/update.rs). NVS stays where it was, so settings survive.
+nvs,      data, nvs,     0x9000,  0x40000
+phy_init, data, phy,     0x49000, 0x1000
+otadata,  data, ota,     0x4A000, 0x2000
+ota_0,    app,  ota_0,   0x50000, 0x400000
+ota_1,    app,  ota_1,   0x450000, 0x400000
