@@ -22,9 +22,9 @@ The player is an ESP32-S3 dev board running Rust firmware, with a PN532 NFC read
 3. [Bill of materials](#bill-of-materials)
 4. [Build the hardware](#build-the-hardware) (steps 1–3)
 5. [Install the firmware](#install-the-firmware) (steps 4–6)
-6. [Install the iPhone app](#install-the-iphone-app) (steps 7–8)
-7. [Set up the player](#set-up-the-player) (step 9)
-8. [Make your first card](#make-your-first-card) (steps 10–12)
+6. [Install the iPhone app](#install-the-iphone-app) (step 7)
+7. [Set up the player](#set-up-the-player) (step 8)
+8. [Make your first card](#make-your-first-card) (steps 9–11)
 9. [The housing and cartridges (optional)](#the-housing-and-cartridges-optional)
 10. [Updating the firmware](#updating-the-firmware)
 11. [What's on a card](#whats-on-a-card)
@@ -85,7 +85,6 @@ Cards never name a TV. A Netflix card holds Netflix's ID for the title, and the 
 | 2.4 GHz Wi-Fi | The ESP32 can't join 5 GHz networks. Most home Wi-Fi has both. |
 | A Mac | To build and flash the firmware and the app. Linux works for the firmware too. |
 | An iPhone with Xcode | To install the NFCMP app. Writing cards with the iPhone itself needs a paid Apple Developer account (see step 7). |
-| A TMDB API key (free) | For searching streaming services in the app. Get one at [themoviedb.org](https://www.themoviedb.org/settings/api). |
 | Jellyfin or Plex (optional) | For searching your own library. |
 
 > [!TIP]
@@ -198,18 +197,16 @@ Setup mode: join the Wi-Fi network 'NFC Movie Player' (or open http://192.168.4.
 3. Open `ios/NFCPlayer.xcodeproj` in Xcode, plug in your iPhone, pick it at the top of the window and press **▶ Run**.
 4. The first time, turn on **Settings → Privacy & Security → Developer Mode** on the iPhone (it restarts), and trust your developer profile under **Settings → General → VPN & Device Management** if asked.
 
+Searching needs no setup: the app gets movie data through NFCMP's TMDB relay ([`relay/`](relay/)), a small Cloudflare service at `nfcmp.pages.dev` that holds the TMDB key so the app doesn't carry one. If you change the app or ship your own build, [run your own relay](relay/README.md): it's free.
+
 > [!IMPORTANT]
 > Writing cards with the iPhone's own NFC needs the paid Apple Developer Program. A free Apple ID can't sign that capability. To build with one, remove the `entitlements` block from `ios/project.yml` and run `xcodegen`. **Write on player** still works, but the phone can't touch cards, and the app stops opening after 7 days.
-
-### Step 8: Add your TMDB key
-
-Open **NFCMP** and paste your TMDB API key into the box on the home screen. It's stored only on your phone.
 
 ---
 
 ## Set up the player
 
-### Step 9: Connect it to your Wi-Fi and TV
+### Step 8: Connect it to your Wi-Fi and TV
 
 Power the player (the Mac or a phone charger). On first launch, NFCMP opens **New player** by itself. To start it again later, use **⋯ → Set up a new player**.
 
@@ -249,7 +246,7 @@ Power the player (the Mac or a phone charger). On first launch, NFCMP opens **Ne
 
 ## Make your first card
 
-### Step 10: Find the title
+### Step 9: Find the title
 
 <table>
 <tr>
@@ -266,7 +263,7 @@ Power the player (the Mac or a phone charger). On first launch, NFCMP opens **Ne
 
 - **From a streaming app:** share a title from Netflix, Disney+ and so on to NFCMP (or use **⋯ → Paste a share link**) to make a card from its link.
 
-### Step 11: Write it to a card
+### Step 10: Write it to a card
 
 <table>
 <tr>
@@ -282,7 +279,7 @@ Power the player (the Mac or a phone charger). On first launch, NFCMP opens **Ne
 - **Safe to pull away:** a card pulled away mid-write reads as blank, never half old and half new. Just try again.
 - **Check a card:** the card icon at the top of the home screen reads a card with the iPhone and shows what's on it.
 
-### Step 12: Play it
+### Step 11: Play it
 
 Tap the card on the player. The TV turns on and opens the title, usually within a few seconds.
 
@@ -411,6 +408,7 @@ NFCmp/
 │   ├── NFCPlayer/         The app
 │   ├── NFCPlayerShare/    Share extension: make a card from a streaming link
 │   └── NFCPlayerUITests/  Walkthroughs that take this README's screenshots
+├── relay/                 TMDB relay (Cloudflare, nfcmp.pages.dev): holds the TMDB key
 ├── hardware/              OpenSCAD housing and cartridge, STLs
 ├── wiring/                Wiring diagram
 └── docs/images/           Pictures for this README

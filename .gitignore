@@ -9,3 +9,9 @@ ios/NFCPlayer.xcodeproj/project.xcworkspace/xcuserdata/
 
 # Slicer output
 result.json
+
+# TMDB relay
+relay/.dev.vars
+relay/.wrangler/
+relay/node_modules/
+relay/address/.wrangler/

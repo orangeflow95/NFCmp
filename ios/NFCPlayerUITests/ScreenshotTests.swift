@@ -7,7 +7,7 @@ final class ScreenshotTests: XCTestCase {
     func testReadmeScreenshots() throws {
         let env = ProcessInfo.processInfo.environment
         let app = XCUIApplication()
-        app.launchArguments += ["-playerAddress", env["PLAYER_ADDRESS"] ?? "", "-tmdbKey", env["TMDB_KEY"] ?? ""]
+        app.launchArguments += ["-playerAddress", env["PLAYER_ADDRESS"] ?? "", "-tmdbDevKey", env["TMDB_KEY"] ?? ""]
         app.launch()
 
         XCTAssertTrue(app.descendants(matching: .any)["Online"].firstMatch.waitForExistence(timeout: 10)) // The badge is a button now

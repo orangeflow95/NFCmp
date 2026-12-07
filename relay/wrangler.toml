@@ -1,0 +1,15 @@
+# The relay itself. It has no public address of its own: https://nfcmp.pages.dev (address/) passes requests to it.
+name = "nfcmp-tmdb"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# Per-IP request counter (see Limiter in src/index.js).
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]

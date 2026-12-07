@@ -136,12 +136,14 @@ struct CardCandidate: Identifiable {
 
 enum LookupError: LocalizedError {
     case badKey
+    case busy
     case http(String, Int)
     case player(String)
 
     var errorDescription: String? {
         switch self {
         case .badKey: return "TMDB didn't accept that key. Check it under Settings → API on themoviedb.org."
+        case .busy: return "Too many searches at once. Try again in a minute."
         case .http(let site, let code): return "\(site) answered \(code)."
         case .player(let message): return "The player couldn't search your library: \(message)"
         }
@@ -149,21 +151,30 @@ enum LookupError: LocalizedError {
 }
 
 struct TMDB {
-    let key: String
+    /// The NFCMP relay (`relay/` in the repo): it holds the TMDB key, so the app doesn't have to.
+    /// `-tmdbRelay http://localhost:8787` points it at `wrangler dev` for testing.
+    static var relay: String {
+        UserDefaults.standard.string(forKey: "tmdbRelay") ?? "https://nfcmp.pages.dev"
+    }
 
-    /// Accepts either a v3 API key or a v4 read access token (a long token starting with "eyJ").
+    /// A developer's own TMDB key, set with the `-tmdbDevKey` launch argument; empty means use the relay.
+    var key = UserDefaults.standard.string(forKey: "tmdbDevKey") ?? ""
+
+    /// Through the relay, or straight to TMDB with `key`: a v3 API key or a v4 read access token (starts with "eyJ").
     private func get(_ path: String, _ query: [URLQueryItem] = []) async throws -> Data {
-        var components = URLComponents(string: "https://api.themoviedb.org/3" + path)!
+        let direct = !key.isEmpty
+        var components = URLComponents(string: (direct ? "https://api.themoviedb.org" : Self.relay) + "/3" + path)!
         var items = query
         let usesToken = key.hasPrefix("eyJ")
-        if !usesToken { items.append(URLQueryItem(name: "api_key", value: key)) }
+        if direct, !usesToken { items.append(URLQueryItem(name: "api_key", value: key)) }
         components.queryItems = items
         var request = URLRequest(url: components.url!)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        if usesToken { request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
+        if direct, usesToken { request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
         let (data, response) = try await URLSession.shared.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        if status == 401 { throw LookupError.badKey }
+        if status == 401, direct { throw LookupError.badKey }
+        if status == 429 { throw LookupError.busy }
         guard status == 200 else { throw LookupError.http("TMDB", status) }
         return data
     }
@@ -281,8 +292,8 @@ enum Wikidata {
 
 enum CardLookup {
     /// Every service that either streams the title or has an ID for it, best matches first.
-    static func candidates(for title: TMDBTitle, key: String) async throws -> (candidates: [CardCandidate], providers: [String]) {
-        async let providers = TMDB(key: key).usProviders(for: title)
+    static func candidates(for title: TMDBTitle) async throws -> (candidates: [CardCandidate], providers: [String]) {
+        async let providers = TMDB().usProviders(for: title)
         async let ids = Wikidata.serviceIDs(for: title)
         let (providerNames, serviceIDs) = try await (providers, ids)
         let candidates = StreamingService.all.compactMap { service -> CardCandidate? in

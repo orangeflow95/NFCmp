@@ -16,7 +16,6 @@ private struct Pick: Hashable {
 
 /// Search the user's library and TMDB, pick a title, see the card records the lookup can build.
 struct SearchView: View {
-    @AppStorage("tmdbKey") private var key = "" // Stays on this phone
     @State private var query = ""
     @State private var results: [TMDBTitle] = []
     @State private var studios: [TMDBCompany] = []
@@ -28,17 +27,6 @@ struct SearchView: View {
 
     var body: some View {
         List {
-            if key.isEmpty {
-                Section {
-                    SecureField("Paste your TMDB API key", text: $key)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                } header: {
-                    Text("TMDB key")
-                } footer: {
-                    Text("Free from themoviedb.org → Settings → API. It's stored only on this phone. Without it, only your own library is searched.")
-                }
-            }
             if let error {
                 Text(error).foregroundStyle(.red)
             }
@@ -86,15 +74,15 @@ struct SearchView: View {
             }
         }
         .overlay {
-            if query.isEmpty, results.isEmpty, studios.isEmpty, library == nil, !key.isEmpty {
+            if query.isEmpty, results.isEmpty, studios.isEmpty, library == nil {
                 ContentUnavailableView("Find a title for a card", systemImage: "magnifyingglass",
                                        description: Text("Search your library and every streaming service, or a studio like Disney or Pixar.\n\n\(attribution)"))
             }
         }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Movie, show or studio")
         .onSubmit(of: .search) { Task { await search() } }
-        .navigationDestination(for: Pick.self) { CardOptionsView(pick: $0, key: key) }
-        .navigationDestination(for: TMDBCompany.self) { StudioView(studio: $0, key: key) }
+        .navigationDestination(for: Pick.self) { CardOptionsView(pick: $0) }
+        .navigationDestination(for: TMDBCompany.self) { StudioView(studio: $0) }
     }
 
     private let attribution = "This product uses the TMDB API but is not endorsed or certified by TMDB. Where-to-watch data from JustWatch. Streaming IDs from Wikidata."
@@ -113,8 +101,8 @@ struct SearchView: View {
         libraryProblem = nil
 
         async let libraryResult = Result { try await PlayerLibrary.search(text) }
-        async let tmdbResult = Result { key.isEmpty ? [] : try await TMDB(key: key).search(text) }
-        async let studioResult = Result { key.isEmpty ? [] : try await TMDB(key: key).searchCompanies(text) }
+        async let tmdbResult = Result { try await TMDB().search(text) }
+        async let studioResult = Result { try await TMDB().searchCompanies(text) }
         switch await libraryResult {
         case .success(let found):
             library = found
@@ -132,7 +120,7 @@ struct SearchView: View {
             error = failure.localizedDescription
         }
         // Studios are extra: a failed company search doesn't hide the titles
-        studios = key.isEmpty ? [] : TMDBCompany.ranked((try? await studioResult.get()) ?? [], for: text)
+        studios = TMDBCompany.ranked((try? await studioResult.get()) ?? [], for: text)
         showAllStudios = false
         if error == nil, results.isEmpty, studios.isEmpty, library?.items.isEmpty ?? true {
             error = "Nothing found for \u{201C}\(text)\u{201D}."
@@ -188,7 +176,6 @@ private struct Poster: View {
 /// The card records for one title: the user's own server first, then streaming services.
 private struct CardOptionsView: View {
     let pick: Pick
-    let key: String
     @State private var candidates: [CardCandidate]?
     @State private var providers: [String]?
     @State private var overview = ""
@@ -250,7 +237,7 @@ private struct CardOptionsView: View {
         overview = pick.tmdb?.overview ?? ""
         // A library pick with a TMDB ID can also be looked up on streaming services
         var tmdbTitle = pick.tmdb
-        if tmdbTitle == nil, !key.isEmpty, let item = pick.library, let id = item.tmdb.flatMap(Int.init) {
+        if tmdbTitle == nil, let item = pick.library, let id = item.tmdb.flatMap(Int.init) {
             tmdbTitle = TMDBTitle(kind: item.tmdbKind, tmdbID: id, title: item.title,
                                   year: item.year.map(String.init), posterPath: nil, overview: "")
         }
@@ -272,7 +259,7 @@ private struct CardOptionsView: View {
         }
         if let tmdbTitle {
             do {
-                let lookup = try await CardLookup.candidates(for: tmdbTitle, key: key)
+                let lookup = try await CardLookup.candidates(for: tmdbTitle)
                 found += lookup.candidates
                 providers = lookup.providers
             } catch {
@@ -310,7 +297,6 @@ private struct StudioRow: View {
 /// A studio's movies or shows, most popular first, a page at a time as you scroll.
 private struct StudioView: View {
     let studio: TMDBCompany
-    let key: String
     @State private var kind: TMDBTitle.Kind = .movie
     @State private var titles: [TMDBTitle] = []
     @State private var page = 0
@@ -367,7 +353,7 @@ private struct StudioView: View {
         loading = requested
         defer { if loading == requested { loading = nil } }
         do {
-            let next = try await TMDB(key: key).titles(from: studio, kind: requested, page: page + 1)
+            let next = try await TMDB().titles(from: studio, kind: requested, page: page + 1)
             guard requested == kind else { return } // Switched between Movies and Shows meanwhile
             let seen = Set(titles.map(\.id))
             titles += next.titles.filter { !seen.contains($0.id) }

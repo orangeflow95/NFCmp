@@ -3,7 +3,6 @@ import SwiftUI
 /// The home screen: search your library and TMDB for a title to put on a card.
 struct ContentView: View {
     @ObservedObject private var player = Player.shared
-    @AppStorage("tmdbKey") private var tmdbKey = ""
     @AppStorage(Player.addressKey) private var playerAddress = ""
     @Environment(\.scenePhase) private var scenePhase
     @State private var editingAddress = false
@@ -57,9 +56,6 @@ struct ContentView: View {
                             Button("Player address", systemImage: "network") {
                                 addressDraft = playerAddress
                                 editingAddress = true
-                            }
-                            if !tmdbKey.isEmpty {
-                                Button("Change TMDB key", systemImage: "key") { tmdbKey = "" }
                             }
                         } label: {
                             Image(systemName: "ellipsis.circle")

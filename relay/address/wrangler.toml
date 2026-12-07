@@ -1,0 +1,10 @@
+# The relay's address, https://nfcmp.pages.dev: a Cloudflare Pages project, because Pages projects get
+# a name of their own (a Worker's workers.dev address carries the account's name).
+name = "nfcmp"
+pages_build_output_dir = "site"
+compatibility_date = "2026-12-01"
+
+# The relay Worker (../wrangler.toml).
+[[services]]
+binding = "RELAY"
+service = "nfcmp-tmdb"
